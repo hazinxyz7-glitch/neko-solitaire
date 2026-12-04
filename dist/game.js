@@ -495,9 +495,33 @@ const bgm={
 };
 
 // --- 効果音（選択・合法移動の2種／BGMとは独立／外部素材ゼロ／初期有効・明示操作まで無音／バックグラウンド無音） ---
+function meowVoice(c,out,t,vol){
+ // 子猫の「みゃぁ」：高い声が少し上がってから下がる（約0.42秒）。音声ファイルを使わず合成
+ const d=.42,o=c.createOscillator(),lfo=c.createOscillator(),lg=c.createGain(),f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),g1=c.createGain(),g2=c.createGain(),lp=c.createBiquadFilter(),env=c.createGain();
+ o.type='sawtooth';
+ o.frequency.setValueAtTime(640,t);
+ o.frequency.linearRampToValueAtTime(980,t+.11);
+ o.frequency.linearRampToValueAtTime(1060,t+.19);
+ o.frequency.exponentialRampToValueAtTime(690,t+d);
+ lfo.type='sine';lfo.frequency.setValueAtTime(7.5,t);lg.gain.setValueAtTime(16,t);lfo.connect(lg);lg.connect(o.frequency);
+ f1.type='bandpass';f1.Q.setValueAtTime(3.5,t);
+ f1.frequency.setValueAtTime(650,t);f1.frequency.linearRampToValueAtTime(1500,t+.13);f1.frequency.linearRampToValueAtTime(1250,t+.27);f1.frequency.linearRampToValueAtTime(760,t+d);
+ f2.type='bandpass';f2.Q.setValueAtTime(5,t);
+ f2.frequency.setValueAtTime(1700,t);f2.frequency.linearRampToValueAtTime(3000,t+.13);f2.frequency.linearRampToValueAtTime(2200,t+d);
+ g1.gain.setValueAtTime(1,t);g2.gain.setValueAtTime(.5,t);
+ lp.type='lowpass';lp.frequency.setValueAtTime(5200,t);
+ env.gain.setValueAtTime(.0001,t);
+ env.gain.linearRampToValueAtTime(vol*.35,t+.035);
+ env.gain.linearRampToValueAtTime(vol,t+.1);
+ env.gain.linearRampToValueAtTime(vol*.85,t+.27);
+ env.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(f1);o.connect(f2);f1.connect(g1);f2.connect(g2);g1.connect(lp);g2.connect(lp);lp.connect(env);env.connect(out);
+ o.start(t);lfo.start(t);o.stop(t+d+.03);lfo.stop(t+d+.03);
+ o.onended=()=>{try{[o,lfo,lg,f1,f2,g1,g2,lp,env].forEach(n=>n.disconnect())}catch{}};
+}
 const sfx={
  ctx:null,filter:null,lastMoveAt:0,lastSelectAt:0,
- counts:{select:0,move:0},
+ counts:{select:0,move:0,meow:0},
  ensure(){
   if(this.ctx)return true;
   const Ctor=window.AudioContext||window.webkitAudioContext;
@@ -510,6 +534,7 @@ const sfx={
  emit(kind){
   const c=this.ctx;if(!c||!this.filter||c.state!=='running'||document.hidden||!sfxEnabled)return false;
   const t=c.currentTime+0.004;
+  if(kind==='meow'){meowVoice(c,c.destination,t,.23);return true}
   if(kind==='select'){
    // 軽やかで短い指先タッチ音（約48ms・小音量）
    const o=c.createOscillator(),env=c.createGain();
@@ -545,7 +570,7 @@ const sfx={
  play(kind){
   if(!sfxEnabled||document.hidden)return false;
   const now=Date.now();
-  if(kind==='move'){
+  if(kind==='move'||kind==='meow'){
    if(now-this.lastMoveAt<SFX_MIN_GAP_MS)return false;
    this.lastMoveAt=now;
   }else{
@@ -715,13 +740,15 @@ function change(action,opts={}){
  const alreadyRecorded=Boolean(g&&g.id&&record[g.mode]&&Object.prototype.hasOwnProperty.call(record[g.mode],g.id));
  const beforeRects=captureCardRects();
  const before=JSON.stringify(g);
+ const fBefore=g.f.reduce((n,p)=>n+p.length,0);
  if(!action())return false;
  if(auto){for(let n=0;n<52;n++){const pair=suggested(g,true);if(!pair)break;move(g,...pair)}}
  finish();
  history.push(before);if(history.length>100)history.shift();
  selected=null;cachedAnalysisKey='';cachedAnalysis=null;
  save();render();
- sfx.play('move');
+ // 右上の組札に札が増えたときは子猫の鳴き声、それ以外はいつもの移動音
+ sfx.play(g.f.reduce((n,p)=>n+p.length,0)>fBefore?'meow':'move');
  animateMovedCards(beforeRects,opts);
  if(!wasWon&&won(g)&&!alreadyRecorded&&(!g.id||celebratedWinId!==g.id)){
   celebratedWinId=g.id||'__win__';

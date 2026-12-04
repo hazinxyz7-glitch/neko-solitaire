@@ -553,7 +553,7 @@ async function run() {
       self: { addEventListener(k, f) { swEvents[k] = f; }, skipWaiting() {}, clients: { claim() {} } },
       caches: {
         open: async () => cacheObj,
-        keys: async () => ['neko023-v1', 'neko023-v2', 'neko023-v3', 'neko023-v4', 'neko023-v5', 'neko023-v5-cards', 'neko023-v6-fx', 'neko023-v8-pips', 'unrelated-cache'],
+        keys: async () => ['neko023-v1', 'neko023-v2', 'neko023-v3', 'neko023-v4', 'neko023-v5', 'neko023-v5-cards', 'neko023-v6-fx', 'neko023-v8-pips', 'neko023-v9-meow', 'unrelated-cache'],
         delete: async (k) => { deleted.push(k); return true; },
       },
       fetch: async () => { throw new Error('offline'); },
@@ -566,8 +566,8 @@ async function run() {
     await p;
     swEvents.activate({ waitUntil(x) { p = x; } });
     await p;
-    assert.deepEqual(deleted, ['neko023-v1', 'neko023-v2', 'neko023-v3', 'neko023-v4', 'neko023-v5', 'neko023-v5-cards', 'neko023-v6-fx'], 'SW activate時に旧キャッシュを削除し、現行 neko023-v8-pips と他のキャッシュは残す');
-    console.log('PASS legacy v1 resume + SW cache migration (old neko023-* -> neko023-v8-pips, unrelated kept)');
+    assert.deepEqual(deleted, ['neko023-v1', 'neko023-v2', 'neko023-v3', 'neko023-v4', 'neko023-v5', 'neko023-v5-cards', 'neko023-v6-fx', 'neko023-v8-pips'], 'SW activate時に旧キャッシュを削除し、現行 neko023-v9-meow と他のキャッシュは残す');
+    console.log('PASS legacy v1 resume + SW cache migration (old neko023-* -> neko023-v9-meow, unrelated kept)');
   }
 }
 
