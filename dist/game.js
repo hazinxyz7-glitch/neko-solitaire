@@ -496,24 +496,25 @@ const bgm={
 
 // --- 効果音（選択・合法移動の2種／BGMとは独立／外部素材ゼロ／初期有効・明示操作まで無音／バックグラウンド無音） ---
 function meowVoice(c,out,t,vol){
- // 子猫の「みゃぁ」：高い声が少し上がってから下がる（約0.42秒）。音声ファイルを使わず合成
- const d=.42,o=c.createOscillator(),lfo=c.createOscillator(),lg=c.createGain(),f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),g1=c.createGain(),g2=c.createGain(),lp=c.createBiquadFilter(),env=c.createGain();
+ // 子猫が甘える「みゅ〜ん」：低めの声がゆっくり立ち上がり、少し上がってから下がる（約0.68秒）。音声ファイルを使わず合成
+ const d=.68,o=c.createOscillator(),lfo=c.createOscillator(),lg=c.createGain(),f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),g1=c.createGain(),g2=c.createGain(),lp=c.createBiquadFilter(),env=c.createGain();
  o.type='sawtooth';
- o.frequency.setValueAtTime(640,t);
- o.frequency.linearRampToValueAtTime(980,t+.11);
- o.frequency.linearRampToValueAtTime(1060,t+.19);
- o.frequency.exponentialRampToValueAtTime(690,t+d);
- lfo.type='sine';lfo.frequency.setValueAtTime(7.5,t);lg.gain.setValueAtTime(16,t);lfo.connect(lg);lg.connect(o.frequency);
- f1.type='bandpass';f1.Q.setValueAtTime(3.5,t);
- f1.frequency.setValueAtTime(650,t);f1.frequency.linearRampToValueAtTime(1500,t+.13);f1.frequency.linearRampToValueAtTime(1250,t+.27);f1.frequency.linearRampToValueAtTime(760,t+d);
- f2.type='bandpass';f2.Q.setValueAtTime(5,t);
- f2.frequency.setValueAtTime(1700,t);f2.frequency.linearRampToValueAtTime(3000,t+.13);f2.frequency.linearRampToValueAtTime(2200,t+d);
- g1.gain.setValueAtTime(1,t);g2.gain.setValueAtTime(.5,t);
- lp.type='lowpass';lp.frequency.setValueAtTime(5200,t);
+ o.frequency.setValueAtTime(455,t);
+ o.frequency.linearRampToValueAtTime(560,t+.16);
+ o.frequency.linearRampToValueAtTime(625,t+.32);
+ o.frequency.linearRampToValueAtTime(590,t+.46);
+ o.frequency.exponentialRampToValueAtTime(420,t+d);
+ lfo.type='sine';lfo.frequency.setValueAtTime(5.5,t);lg.gain.setValueAtTime(9,t);lfo.connect(lg);lg.connect(o.frequency);
+ f1.type='bandpass';f1.Q.setValueAtTime(2.6,t);
+ f1.frequency.setValueAtTime(480,t);f1.frequency.linearRampToValueAtTime(950,t+.26);f1.frequency.linearRampToValueAtTime(850,t+.46);f1.frequency.linearRampToValueAtTime(560,t+d);
+ f2.type='bandpass';f2.Q.setValueAtTime(3.5,t);
+ f2.frequency.setValueAtTime(1300,t);f2.frequency.linearRampToValueAtTime(1900,t+.26);f2.frequency.linearRampToValueAtTime(1450,t+d);
+ g1.gain.setValueAtTime(1,t);g2.gain.setValueAtTime(.32,t);
+ lp.type='lowpass';lp.frequency.setValueAtTime(2800,t);
  env.gain.setValueAtTime(.0001,t);
- env.gain.linearRampToValueAtTime(vol*.35,t+.035);
- env.gain.linearRampToValueAtTime(vol,t+.1);
- env.gain.linearRampToValueAtTime(vol*.85,t+.27);
+ env.gain.linearRampToValueAtTime(vol*.25,t+.07);
+ env.gain.linearRampToValueAtTime(vol,t+.22);
+ env.gain.linearRampToValueAtTime(vol*.8,t+.46);
  env.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(f1);o.connect(f2);f1.connect(g1);f2.connect(g2);g1.connect(lp);g2.connect(lp);lp.connect(env);env.connect(out);
  o.start(t);lfo.start(t);o.stop(t+d+.03);lfo.stop(t+d+.03);
@@ -534,7 +535,7 @@ const sfx={
  emit(kind){
   const c=this.ctx;if(!c||!this.filter||c.state!=='running'||document.hidden||!sfxEnabled)return false;
   const t=c.currentTime+0.004;
-  if(kind==='meow'){meowVoice(c,c.destination,t,.23);return true}
+  if(kind==='meow'){meowVoice(c,c.destination,t,.19);return true}
   if(kind==='select'){
    // 軽やかで短い指先タッチ音（約48ms・小音量）
    const o=c.createOscillator(),env=c.createGain();
@@ -895,7 +896,7 @@ function render(msg=''){clearMotionFx();board.replaceChildren();if(!g)return;
  $('#win-count').textContent=[1,3].reduce((total,m)=>total+Object.keys(record[m]||{}).length,0);
  $('#move-count').textContent=g.moves;
  $('#auto-state').textContent=auto?'オン':'オフ';
- if(sfxInput)sfxInput.checked=sfxEnabled;
+ syncSfxUi();
  const kindText=g.diff&&DIFF_LABELS[g.diff]?'確認済み・'+DIFF_LABELS[g.diff]:(g.kind==='verified'?'確認済み':'ランダム');
  $('#stats').textContent=g.mode+'枚めくり・'+kindText+'　·　'+g.moves+' 手　·　山札 '+g.stock.length+' 枚';$('#auto').checked=auto;$('#records').textContent=[1,3].map(m=>{const a=Object.values(record[m]||{});return m+'枚：'+a.length+'勝'+(a.length?'（最短 '+clock(Math.min(...a))+'）':'')}).join('　');$('#undo').disabled=!history.length;bgm.updateUi();
  $('#note').textContent=(won(g)?'すべてそろいました！ クリアおめでとうございます。':msg||'札を選んでから、置き先を選んでください。')+(saveIssue?' この端末に保存できません。':'');
@@ -945,7 +946,15 @@ if(board.addEventListener){
  },{passive:false})
 }
 if(bgmBtn)bgmBtn.onclick=()=>{bgm.toggle()};
-if(sfxInput)sfxInput.onchange=e=>{sfxEnabled=!!e.target.checked;save()};
+// 効果音のオン／オフ：上の操作ボタンと「遊び方・設定」のチェックは同じ設定を切り替える
+function syncSfxUi(){
+ const sfxBtn=document.querySelector('#sfx-btn');
+ if(sfxInput)sfxInput.checked=sfxEnabled;
+ if(sfxBtn){sfxBtn.textContent=sfxEnabled?'効果音 オン':'効果音 オフ';sfxBtn.setAttribute('aria-pressed',sfxEnabled?'true':'false');sfxBtn.setAttribute('aria-label',sfxEnabled?'効果音を止める':'効果音を鳴らす')}
+}
+function setSfx(on){sfxEnabled=!!on;syncSfxUi();save()}
+if(sfxInput)sfxInput.onchange=e=>setSfx(e.target.checked);
+{const b=document.querySelector('#sfx-btn');if(b)b.onclick=()=>setSfx(!sfxEnabled)}
 if(winClose)winClose.onclick=hideWinOverlay;
 if(winFresh)winFresh.onclick=()=>{hideWinOverlay();choose()};
 if(winOverlay&&winOverlay.addEventListener)winOverlay.addEventListener('click',e=>{if(e.target===winOverlay&&Date.now()-winShownAt>350)hideWinOverlay()});
