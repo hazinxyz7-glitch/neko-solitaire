@@ -1,0 +1,183 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f3d33"><link rel="manifest" href="./app.webmanifest"><title>ねこのソリティア</title><style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:#fbf4e1;font:1rem system-ui,sans-serif;
+ display:flex;flex-direction:column;position:relative;
+ background-color:#092620;
+ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M-2 2 2-2M0 12 12 0M10 14 14 10' stroke='%23ffffff' stroke-opacity='.026' stroke-width='1'/%3E%3Cpath d='M-2 10 2 14M0 0 12 12M10-2 14 2' stroke='%23000000' stroke-opacity='.035' stroke-width='1'/%3E%3C/svg%3E"),
+  radial-gradient(ellipse 68% 46% at 50% 22%,rgba(244,226,178,.17) 0%,rgba(54,126,102,.32) 38%,rgba(14,54,44,.08) 70%,rgba(2,14,11,.74) 100%),
+  radial-gradient(ellipse 96% 88% at 50% 34%,#276250 0%,#144337 52%,#08251e 84%,#041410 100%);
+ background-size:12px 12px,100% 100%,100% 100%;
+ box-shadow:inset 0 0 84px rgba(1,11,9,.82),inset 0 0 0 1px rgba(218,196,144,.26);
+}
+body::after{
+ content:"";display:block;flex:none;width:136px;height:108px;align-self:flex-end;margin:auto 5% 10px 0;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='15 32 175 166'%3E%3Cg fill='%23e8d9b4' fill-opacity='.11'%3E%3Cg transform='translate(68 64) rotate(-18) scale(1.75)'%3E%3Cellipse cx='0' cy='6' rx='7' ry='6'/%3E%3Ccircle cx='-7' cy='-4' r='2.5'/%3E%3Ccircle cx='-2' cy='-8' r='2.5'/%3E%3Ccircle cx='4' cy='-8' r='2.5'/%3E%3Ccircle cx='8' cy='-3' r='2.5'/%3E%3C/g%3E%3Cg transform='translate(128 148) rotate(14) scale(1.75)'%3E%3Cellipse cx='0' cy='6' rx='7' ry='6'/%3E%3Ccircle cx='-7' cy='-4' r='2.5'/%3E%3Ccircle cx='-2' cy='-8' r='2.5'/%3E%3Ccircle cx='4' cy='-8' r='2.5'/%3E%3Ccircle cx='8' cy='-3' r='2.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center / 132px 132px no-repeat;
+}
+main{width:100%;max-width:960px;margin:0 auto;padding:clamp(6px,2vw,24px)}
+@media(min-width:601px){
+ main{margin-top:10px;border-radius:16px;border:1px solid rgba(219,198,148,.22);box-shadow:inset 0 0 0 1px rgba(255,248,225,.05),0 10px 36px rgba(2,14,11,.35);background:linear-gradient(180deg,rgba(255,248,225,.035),rgba(0,0,0,.04))}
+}
+header,nav,.counts{display:flex;align-items:center}
+header{justify-content:space-between;flex-wrap:wrap;gap:4px 12px;border-bottom:1px solid rgba(219,198,148,.26);padding-bottom:6px}
+nav{gap:4px}
+.counts{gap:10px;color:#f3ebd3;font-size:14px;font-variant-numeric:tabular-nums}
+.counts b{font-size:1.12em}
+.diff-badge{padding:1px 6px;border-radius:999px;border:1px solid rgba(226,204,150,.38);background:rgba(10,36,29,.42);font-size:.86em;color:#f7eccb}
+button,select{font:inherit}
+button{color:inherit;cursor:pointer;touch-action:manipulation}
+nav button,nav label,dialog button,.deadlock-actions button,.win-actions button{
+ display:inline-grid;align-content:center;justify-items:center;min-width:44px;min-height:44px;padding:3px 10px;
+ border:1px solid rgba(196,208,184,.55);border-radius:8px;
+ background:linear-gradient(180deg,#20594b,#164237);color:#fff8e4;font-size:14px;line-height:1.15;white-space:nowrap;
+ box-shadow:inset 0 1px 0 rgba(255,250,235,.14),0 1px 3px rgba(3,18,14,.35);
+}
+nav label{position:relative;cursor:pointer;touch-action:manipulation}
+nav input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
+nav label:focus-within,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ffca6b;outline-offset:1px}
+nav label:has(input:checked),#bgm[aria-pressed="true"]{background:linear-gradient(180deg,#35745d,#245745);border-color:#efd696}
+nav label small{font-size:11px;color:#f1ead2}
+button:disabled{opacity:.48}
+details{font-size:14px;color:#dce8dc}
+summary{width:fit-content;padding:4px 0;cursor:pointer}
+.settings-row{margin:6px 0 4px;padding:6px 10px;border-radius:8px;background:rgba(9,35,28,.45);border:1px solid rgba(214,193,142,.26);display:flex;align-items:center;gap:10px}
+.sfx-opt{display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;color:#fbf4e1;font-weight:600;touch-action:manipulation}
+.sfx-opt input{width:18px;height:18px;accent-color:#e5b952;cursor:pointer}
+p{line-height:1.55}
+#note{margin:3px 0 6px;font-size:14px;color:#faf3de}
+.deadlock-bar{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+ margin:4px 0 8px;padding:8px 10px;border-radius:10px;
+ border:1px solid rgba(242,199,116,.68);background:linear-gradient(180deg,rgba(78,44,24,.9),rgba(54,28,16,.92));
+ color:#fff5db;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.3);
+}
+.deadlock-actions{display:flex;gap:6px}
+.deadlock-actions button{min-height:38px;padding:4px 12px;font-size:13px}
+#board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,1vw,12px);align-items:start;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.pile{
+ position:relative;aspect-ratio:.69;border-radius:8px;
+ background:rgba(6,28,23,.26);
+ box-shadow:inset 0 0 0 1px rgba(215,204,166,.34),inset 0 2px 7px rgba(3,18,15,.46);
+ display:grid;place-items:center;color:rgba(227,225,200,.72);font-size:clamp(16px,3vw,32px);touch-action:manipulation;
+}
+.card{
+ position:absolute;z-index:0;left:0;width:100%;aspect-ratio:.69;
+ border:1px solid #bfb598;border-radius:7px;
+ background-color:#fbf7ea;
+ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M0 8 8 0M-2 2 2-2M6 10 10 6' stroke='%238a7852' stroke-opacity='.032' stroke-width='1'/%3E%3C/svg%3E"),
+  linear-gradient(158deg,rgba(255,255,255,.5) 0%,rgba(255,253,246,.08) 38%,rgba(214,199,164,.16) 100%),
+  linear-gradient(180deg,#fffef9 0%,#faf4e3 64%,#efe5cb 100%);
+ color:#13232a;padding:2px 2px;display:flex;align-items:flex-start;
+ font:bold clamp(15px,4.3vw,34px)/1 system-ui;letter-spacing:-.07em;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(158,142,108,.3),0 1px 2px rgba(2,18,14,.4),0 4px 10px rgba(2,18,14,.28);
+ touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+}
+.card.moving{z-index:3;will-change:transform}
+.card:not(.back)::before{
+ content:"";position:absolute;inset:3px;border-radius:4px;
+ border:1px solid rgba(182,162,120,.46);pointer-events:none;
+}
+.card>span:first-child{position:relative;z-index:1;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.red{color:#9e1b35}
+.back{
+ background-color:#233e5c;
+ background-image:
+  linear-gradient(155deg,rgba(255,250,235,.14),transparent 42%,rgba(6,16,30,.28)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='24' viewBox='0 0 22 24'%3E%3Cg fill='%23d7c79c' fill-opacity='.34'%3E%3Cellipse cx='11' cy='15' rx='4.4' ry='3.5'/%3E%3Ccircle cx='6.2' cy='9.4' r='1.7'/%3E%3Ccircle cx='11' cy='7.5' r='1.8'/%3E%3Ccircle cx='15.8' cy='9.4' r='1.7'/%3E%3C/g%3E%3C/svg%3E"),
+  linear-gradient(180deg,#2c4c70,#1b334f);
+ border:2px solid #ebe3cc;
+ box-shadow:inset 0 0 0 1px rgba(232,213,166,.55),inset 0 0 0 3px rgba(22,40,62,.55),0 2px 6px rgba(2,18,14,.46);
+}
+.card>svg{position:absolute;width:86%;bottom:4%;left:7%;height:62%;pointer-events:none;z-index:1}
+.pips{position:absolute;z-index:1;pointer-events:none;overflow:hidden;top:var(--pip-top,23px);height:var(--pip-h,30px);left:var(--pip-px,3px);right:var(--pip-px,3px);--s:var(--pip,8px)}
+.pips.ace{top:calc(var(--band,22px) + 1px);bottom:3px;height:auto;left:3px;right:3px;--s:var(--pip-a,20px)}
+.pips .pp{position:absolute;display:block;width:var(--s);height:var(--s);overflow:visible}
+.pips .pp.flip{transform:rotate(180deg)}
+.card>span:first-child .im{display:inline-block;width:.74em;height:.74em;margin-left:.05em;vertical-align:-.04em}
+.pile .fm{width:.9em;height:.9em}
+.sel{outline:3px solid #ffbc47;box-shadow:0 0 0 2px rgba(255,188,71,.38),0 6px 14px rgba(2,18,14,.42)}
+.pile[data-k=t]{margin-top:8px}
+.fx-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.fx-ghost{
+ position:fixed;border-radius:7px;pointer-events:none;
+ background:linear-gradient(155deg,rgba(255,252,240,.48),rgba(232,218,184,.26));
+ border:1px solid rgba(212,192,146,.52);
+ box-shadow:0 3px 10px rgba(2,18,14,.16);
+ will-change:transform,opacity;
+}
+.win-overlay{
+ position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;
+ background:rgba(4,22,18,.72);
+}
+.win-card{
+ position:relative;overflow:hidden;width:min(380px,92vw);
+ padding:24px 20px 22px;border-radius:18px;text-align:center;
+ color:#16382e;background:linear-gradient(180deg,#fffdf5,#f5ebd2);
+ border:2px solid #d7be83;
+ box-shadow:0 18px 56px rgba(0,18,14,.62),inset 0 0 0 4px rgba(215,190,131,.22);
+ animation:win-pop .28s cubic-bezier(.22,1,.36,1) 1 both;
+}
+.win-glow{
+ position:absolute;inset:-30% -20% auto;height:75%;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 45%,rgba(248,214,116,.34),rgba(248,214,116,0) 68%);
+ animation:win-glow-in .9s ease-out 1 both;
+}
+.win-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;opacity:0;animation:cf-fall 1.9s cubic-bezier(.2,.7,.3,1) 1 forwards}
+.c1{left:8%;background:#d9a441;animation-delay:.02s;--dx:-14px;--rot:120deg}
+.c2{left:16%;background:#c95868;animation-delay:.12s;--dx:12px;--rot:-140deg}
+.c3{left:25%;background:#3f8a6e;animation-delay:.06s;--dx:-10px;--rot:95deg}
+.c4{left:34%;background:#e6bd5c;animation-delay:.18s;--dx:16px;--rot:-110deg}
+.c5{left:43%;background:#d77a58;animation-delay:.09s;--dx:-12px;--rot:150deg}
+.c6{left:52%;background:#4a9278;animation-delay:.15s;--dx:10px;--rot:-90deg}
+.c7{left:61%;background:#e3b34c;animation-delay:.04s;--dx:-16px;--rot:130deg}
+.c8{left:70%;background:#c95868;animation-delay:.14s;--dx:14px;--rot:-125deg}
+.c9{left:79%;background:#3f8a6e;animation-delay:.08s;--dx:-10px;--rot:110deg}
+.c10{left:88%;background:#e6bd5c;animation-delay:.20s;--dx:8px;--rot:-135deg}
+.c11{left:22%;background:#f0d285;width:7px;height:7px;border-radius:50%;animation-delay:.22s;--dx:8px;--rot:60deg}
+.c12{left:74%;background:#f0d285;width:7px;height:7px;border-radius:50%;animation-delay:.16s;--dx:-8px;--rot:-60deg}
+.win-cat{position:relative;z-index:1;width:118px;height:110px;margin:0 auto 4px}
+.win-title{position:relative;z-index:1;margin:0;font:800 clamp(30px,8vw,42px)/1.15 serif;color:#143b30;letter-spacing:.04em}
+.win-summary{position:relative;z-index:1;margin:8px 0 16px;font-size:14px;color:#2c5246;font-variant-numeric:tabular-nums}
+.win-actions{position:relative;z-index:1;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.win-actions button{min-width:116px;padding:8px 16px;font-weight:700}
+#win-fresh{background:linear-gradient(180deg,#2c715c,#1b5241);border-color:#d8b86a}
+@keyframes win-pop{from{opacity:0;transform:scale(.93) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes win-glow-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes cf-fall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}14%{opacity:.85}82%{opacity:.7}100%{opacity:0;transform:translate3d(var(--dx),260px,0) rotate(var(--rot))}}
+@media(prefers-reduced-motion:reduce){
+ .win-card,.win-glow,.cf{animation:none!important;transition:none!important}
+ .cf{top:18px;opacity:.45;transform:none!important}
+ .card.moving{transition:none!important}
+}
+dialog{width:min(440px,92vw);max-height:90vh;border:1px solid #cdb98e;border-radius:14px;padding:clamp(16px,4vw,28px);color:#173b31;background:linear-gradient(180deg,#fffcf2,#f7efda);box-shadow:0 16px 52px rgba(0,20,16,.58)}
+dialog::backdrop{background:rgba(4,24,19,.7)}
+dialog h1{font-family:serif;font-size:clamp(24px,5vw,32px);margin:0 0 .5em;color:#12372d}
+dialog h2{font-size:18px;margin:0}
+dialog p{font-size:14px;margin:.55em 0}
+.diff-group{border:1px solid #d5c6a3;border-radius:10px;padding:8px 10px 10px;margin:10px 0;background:rgba(255,255,255,.55)}
+.diff-group legend{font-size:13px;font-weight:700;padding:0 4px;color:#1b493c}
+.diff-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.diff-opts label{display:grid;place-items:center;min-height:44px;padding:4px;border:1px solid #9ab2a3;border-radius:8px;background:#fffdf7;color:#173b31;font-size:14px;font-weight:700;cursor:pointer;position:relative;touch-action:manipulation}
+.diff-opts input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.diff-opts label:has(input:checked){background:#1c5646;color:#fff8e3;border-color:#d8b86a}
+.mode-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+dialog button{display:inline-block;margin:0;padding:7px 14px}
+[hidden]{display:none!important}
+@media(max-width:600px){
+ main{padding:4px 6px}
+ header{gap:3px}.counts{gap:7px;font-size:12px}
+ nav{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ nav button,nav label{font-size:12px;padding:2px;white-space:normal}
+ #note,details{font-size:13px}#board{gap:3px}
+ .card:not(.back)::before{inset:2px;border-radius:3px}
+ .pile[data-k=t]{margin-top:6px}
+}
+</style>
+<main hidden><header>
+<div class="counts" aria-label="ゲームの記録"><span><b id="draw-mode"></b>枚めくり</span><span id="diff-badge" class="diff-badge" hidden></span><span>勝利 <b id="win-count"></b></span><span>手数 <b id="move-count"></b></span></div>
+<nav aria-label="ゲーム操作"><label><input id="auto" type="checkbox" aria-label="組札への自動送り">自動送り<small id="auto-state">オフ</small></label>
+<button id="bgm" type="button" aria-pressed="false">BGM オフ</button><button id="hint">ヒント</button><button id="undo">取り消し</button><button id="fresh" aria-label="新しいゲーム">新規ゲーム</button></nav>
+</header><details><summary>遊び方・設定</summary><div class="settings-row"><label class="sfx-opt"><input id="sfx" type="checkbox" checked> 効果音（選択・移動）</label></div><p>山札をタップしてめくります。動かしたい札をタップし、次に置き先をタップ。ドラッグでも動かせます。右上の組札へ置ける札（場札・捨札の一番上）は、同じ札を素早く2回タップして送れます。場札は赤黒交互の降順、空列にはKを置けます。右上の組札に同じマークのAからKまでをそろえましょう。山札は何度でも戻せます。BGMボタンで静かなピアノ音楽のオン／オフを切り替えられます。</p><p id="stats"></p><p id="records"></p></details><p id="note" role="status"></p><div id="deadlock-bar" class="deadlock-bar" role="alert" hidden><span>詰み：これ以上勝てる手がありません。</span><span class="deadlock-actions"><button id="deadlock-undo" type="button">取り消す</button><button id="deadlock-fresh" type="button">新しいゲーム</button></span></div><section id="board" aria-label="盤面"></section></main><div id="fx-layer" class="fx-layer" aria-hidden="true"></div><div id="win-overlay" class="win-overlay" role="dialog" aria-modal="true" aria-labelledby="win-heading" hidden><div class="win-card"><div class="win-confetti" aria-hidden="true"><span class="cf c1"></span><span class="cf c2"></span><span class="cf c3"></span><span class="cf c4"></span><span class="cf c5"></span><span class="cf c6"></span><span class="cf c7"></span><span class="cf c8"></span><span class="cf c9"></span><span class="cf c10"></span><span class="cf c11"></span><span class="cf c12"></span></div><div class="win-glow" aria-hidden="true"></div><div class="win-cat" aria-hidden="true"><svg viewBox="0 0 120 112" xmlns="http://www.w3.org/2000/svg"><g stroke="#2b2320" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 32l4 8 8 4-8 4-4 8-4-8-8-4 8-4Z" fill="#f5c644" stroke-width="1.6"/><path d="M102 26l3 6 6 3-6 3-3 6-3-6-6-3 6-3Z" fill="#f5c644" stroke-width="1.6"/><path d="M30 104c4-20 14-26 30-26s26 6 30 26Z" fill="#c94b5e"/><path d="M44 80l16 14 16-14 3 24H41Z" fill="#fff8ea"/><path d="M26 78c-7-5-10-12-7-17 3-5 10-3 14 4l4 11Z" fill="#e8953e"/><path d="M94 78c7-5 10-12 7-17-3-5-10-3-14 4l-4 11Z" fill="#e8953e"/><path d="M31 48 27 25l22 13Zm58 0 4-23-22 13Z" fill="#e8953e"/><path d="M35 43 33 32l11 6Zm50 0 2-11-11 6Z" fill="#f9c5b8" stroke-width="1.5"/><ellipse cx="60" cy="58" rx="30" ry="25" fill="#e8953e"/><path d="M52 38l3 7 5-5 5 5 3-7" fill="none" stroke="#b45a18" stroke-width="2.6"/><ellipse cx="60" cy="68" rx="16" ry="11" fill="#fff6e8" stroke="none"/><path d="M41 31l4-14 9 7 6-11 6 11 9-7 4 14Z" fill="#f5c644"/><circle cx="60" cy="24" r="3" fill="#c62828" stroke-width="1.6"/><path d="M42 58q5-5 10 0m16 0q5-5 10 0" fill="none" stroke-width="2.8"/><circle cx="38" cy="65" r="3.4" fill="#f49d96" stroke="none"/><circle cx="82" cy="65" r="3.4" fill="#f49d96" stroke="none"/><path d="M57 63h6l-3 3.2Z" fill="#d97268" stroke-width="1.6"/><path d="M60 66.2q-4 5.5-8.5 2.5m8.5-2.5q4 5.5 8.5 2.5" fill="none" stroke-width="2.2"/></g></svg></div><h2 id="win-heading" class="win-title">クリア！</h2><p id="win-summary" class="win-summary"></p><div class="win-actions"><button id="win-close" type="button">閉じる</button><button id="win-fresh" type="button">新しいゲーム</button></div></div></div><dialog id="choice" aria-labelledby="choice-heading"><h1 id="game-title" hidden>ねこのソリティア</h1><h2 id="choice-heading">難易度とめくり方</h2><p id="replace"></p><fieldset class="diff-group"><legend>難易度（1枚・3枚めくりと独立）</legend><div class="diff-opts"><label><input type="radio" name="diff" value="easy">やさしい</label><label><input type="radio" name="diff" value="normal" checked>ふつう</label><label><input type="radio" name="diff" value="hard">むずかしい</label></div></fieldset><p>どの難易度でも、解法を確認した初期配置から毎回ランダムに配ります。選び方によっては途中で行き詰まることがあります。</p><div class="mode-row"><button data-mode="1">1枚めくり</button><button data-mode="3">3枚めくり</button><button id="cancel">戻る</button></div></dialog><script type="module" src="./game.js"></script></html>
