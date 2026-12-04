@@ -13,7 +13,7 @@
 | `dist/game.js` | ルール・配り・ヒント・描画・保存（保存キー `neko023.v1`）・音 |
 | `dist/sw.js` | Service Worker（オフライン用。静的ファイルを変えたらキャッシュ名を更新する） |
 | `dist/app.webmanifest` | ホーム画面に追加したときの設定 |
-| `test*.cjs` | Nodeとブラウザーの回帰試験（配信対象外） |
+| `test*.cjs` | Nodeとブラウザーの回帰試験（配信対象外）。`test_meows.cjs` は鳴き声10種類のランダム選択を確かめる |
 | `tests/check_pips.py` | A〜10の中央マークの数・重なりの確認（Playwright） |
 
 ## 確認

@@ -495,33 +495,45 @@ const bgm={
 };
 
 // --- 効果音（選択・合法移動の2種／BGMとは独立／外部素材ゼロ／初期有効・明示操作まで無音／バックグラウンド無音） ---
-function meowVoice(c,out,t,vol){
- // 子猫が甘える「みゅ〜ん」：低めの声がゆっくり立ち上がり、少し上がってから下がる（約0.68秒）。音声ファイルを使わず合成
- const d=.68,o=c.createOscillator(),lfo=c.createOscillator(),lg=c.createGain(),f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),g1=c.createGain(),g2=c.createGain(),lp=c.createBiquadFilter(),env=c.createGain();
- o.type='sawtooth';
- o.frequency.setValueAtTime(455,t);
- o.frequency.linearRampToValueAtTime(560,t+.16);
- o.frequency.linearRampToValueAtTime(625,t+.32);
- o.frequency.linearRampToValueAtTime(590,t+.46);
- o.frequency.exponentialRampToValueAtTime(420,t+d);
- lfo.type='sine';lfo.frequency.setValueAtTime(5.5,t);lg.gain.setValueAtTime(9,t);lfo.connect(lg);lg.connect(o.frequency);
- f1.type='bandpass';f1.Q.setValueAtTime(2.6,t);
- f1.frequency.setValueAtTime(480,t);f1.frequency.linearRampToValueAtTime(950,t+.26);f1.frequency.linearRampToValueAtTime(850,t+.46);f1.frequency.linearRampToValueAtTime(560,t+d);
- f2.type='bandpass';f2.Q.setValueAtTime(3.5,t);
- f2.frequency.setValueAtTime(1300,t);f2.frequency.linearRampToValueAtTime(1900,t+.26);f2.frequency.linearRampToValueAtTime(1450,t+d);
- g1.gain.setValueAtTime(1,t);g2.gain.setValueAtTime(.32,t);
- lp.type='lowpass';lp.frequency.setValueAtTime(2800,t);
+// 組札に置いたときの子猫の鳴き声（10種類）。音声ファイルを使わず合成する
+// 各声は1〜3音（seg）からなる。f：[時間の割合, 高さHz]、f1/f2：口の形（声の響き）、vib：[揺れの速さ, 幅Hz]、trill：ころころ鳴らす速さ
+const MEOWS=[
+ {name:'甘えるみゅ〜ん',v:0.69,segs:[{at:0,d:.68,f:[[0,455],[.24,560],[.47,625],[.68,590],[1,420]],f1:[[0,480],[.38,950],[.68,850],[1,560]],f2:[[0,1300],[.38,1900],[1,1450]],vib:[5.5,9],att:.22}]},
+ {name:'短いみっ',v:0.60,segs:[{at:0,d:.15,f:[[0,640],[.6,880],[1,820]],f1:[[0,700],[.5,1300],[1,1100]],f2:[[0,1900],[1,2700]],vib:[0,0],att:.03}]},
+ {name:'細いぴぃ',v:1.03,segs:[{at:0,d:.34,f:[[0,740],[.3,850],[1,720]],f1:[[0,1000],[.4,1350],[1,1100]],f2:[[0,2400],[1,2700]],vib:[9,10],att:.09,q:5}]},
+ {name:'低いなぁ〜ん',v:0.59,segs:[{at:0,d:.82,f:[[0,320],[.3,410],[.6,400],[1,295]],f1:[[0,450],[.35,800],[1,500]],f2:[[0,1100],[.35,1500],[1,1150]],vib:[4.5,6],att:.16,lp:2000}]},
+ {name:'にゃ〜にゃ',v:0.62,segs:[{at:0,d:.24,f:[[0,430],[.5,560],[1,500]],f1:[[0,520],[.5,1000],[1,760]],f2:[[0,1400],[1,1900]],vib:[0,0],att:.04},{at:.33,d:.3,f:[[0,470],[.4,580],[1,410]],f1:[[0,540],[.45,1050],[1,640]],f2:[[0,1450],[1,1700]],vib:[5,6],att:.05}]},
+ {name:'問いかけみゃ？',v:0.60,segs:[{at:0,d:.42,f:[[0,480],[.55,560],[1,820]],f1:[[0,520],[.6,1000],[1,1250]],f2:[[0,1400],[1,2300]],vib:[0,0],att:.08}]},
+ {name:'ころころるるっ',v:0.41,segs:[{at:0,d:.5,f:[[0,500],[.5,560],[1,470]],f1:[[0,450],[1,650]],f2:[[0,1200],[1,1500]],vib:[0,0],trill:24,att:.05,lp:2400}]},
+ {name:'眠たいふみゃ…',v:0.62,segs:[{at:0,d:.95,f:[[0,380],[.45,470],[1,340]],f1:[[0,400],[.5,720],[1,450]],f2:[[0,1050],[.5,1350],[1,1000]],vib:[3.5,5],att:.38,lp:1800}]},
+ {name:'元気なにゃっ',v:0.66,segs:[{at:0,d:.24,f:[[0,540],[.35,740],[1,500]],f1:[[0,700],[.35,1350],[1,850]],f2:[[0,1900],[.35,2600],[1,2000]],vib:[0,0],att:.015}]},
+ {name:'みゅみゅみゅ',v:0.45,segs:[{at:0,d:.09,f:[[0,780],[1,840]],f1:[[0,760],[1,1200]],f2:[[0,2200],[1,2600]],vib:[0,0],att:.035},{at:.13,d:.09,f:[[0,790],[1,860]],f1:[[0,780],[1,1250]],f2:[[0,2250],[1,2650]],vib:[0,0],att:.035},{at:.26,d:.13,f:[[0,800],[.5,870],[1,740]],f1:[[0,800],[.5,1400],[1,1000]],f2:[[0,2300],[1,2500]],vib:[0,0],att:.035}]}
+];
+function meowRamp(p,pts,t,d,exp){p.setValueAtTime(pts[0][1],t);for(const [k,v] of pts.slice(1)){(exp&&p.exponentialRampToValueAtTime?p.exponentialRampToValueAtTime(v,t+k*d):p.linearRampToValueAtTime(v,t+k*d))}}
+function meowSeg(c,out,t,s,vol){
+ const d=s.d,o=c.createOscillator(),f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),g1=c.createGain(),g2=c.createGain(),lp=c.createBiquadFilter(),env=c.createGain(),nodes=[o,f1,f2,g1,g2,lp,env];
+ o.type='sawtooth';meowRamp(o.frequency,s.f,t,d,true);
+ if(s.vib[1]){const l=c.createOscillator(),lg=c.createGain();l.type='sine';l.frequency.setValueAtTime(s.vib[0],t);lg.gain.setValueAtTime(s.vib[1],t);l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+d+.03);nodes.push(l,lg)}
+ f1.type='bandpass';f1.Q.setValueAtTime(s.q||2.8,t);meowRamp(f1.frequency,s.f1,t,d,false);
+ f2.type='bandpass';f2.Q.setValueAtTime((s.q||2.8)+1,t);meowRamp(f2.frequency,s.f2,t,d,false);
+ g1.gain.setValueAtTime(1,t);g2.gain.setValueAtTime(.35,t);
+ lp.type='lowpass';lp.frequency.setValueAtTime(s.lp||3000,t);
  env.gain.setValueAtTime(.0001,t);
- env.gain.linearRampToValueAtTime(vol*.25,t+.07);
- env.gain.linearRampToValueAtTime(vol,t+.22);
- env.gain.linearRampToValueAtTime(vol*.8,t+.46);
+ env.gain.linearRampToValueAtTime(vol*.3,t+s.att*.35);
+ env.gain.linearRampToValueAtTime(vol,t+s.att);
+ env.gain.linearRampToValueAtTime(vol*.8,t+Math.max(s.att+.01,d*.7));
  env.gain.exponentialRampToValueAtTime(.0001,t+d);
- o.connect(f1);o.connect(f2);f1.connect(g1);f2.connect(g2);g1.connect(lp);g2.connect(lp);lp.connect(env);env.connect(out);
- o.start(t);lfo.start(t);o.stop(t+d+.03);lfo.stop(t+d+.03);
- o.onended=()=>{try{[o,lfo,lg,f1,f2,g1,g2,lp,env].forEach(n=>n.disconnect())}catch{}};
+ let last=env;
+ if(s.trill){const am=c.createGain(),l=c.createOscillator(),lg=c.createGain();am.gain.setValueAtTime(.55,t);l.type='sine';l.frequency.setValueAtTime(s.trill,t);lg.gain.setValueAtTime(.45,t);l.connect(lg);lg.connect(am.gain);env.connect(am);l.start(t);l.stop(t+d+.03);nodes.push(am,l,lg);last=am}
+ o.connect(f1);o.connect(f2);f1.connect(g1);f2.connect(g2);g1.connect(lp);g2.connect(lp);lp.connect(env);last.connect(out);
+ o.start(t);o.stop(t+d+.03);
+ o.onended=()=>{try{nodes.forEach(n=>n.disconnect())}catch{}};
 }
+function meowVoice(c,out,t,vol,i){const m=MEOWS[i]||MEOWS[0];for(const s of m.segs)meowSeg(c,out,t+s.at,s,vol*m.v)}
 const sfx={
- ctx:null,filter:null,lastMoveAt:0,lastSelectAt:0,
+ ctx:null,filter:null,lastMoveAt:0,lastSelectAt:0,lastMeow:-1,
+ // 鳴き声はランダム。ただし直前と同じ声は選ばない
+ nextMeow(){const n=MEOWS.length;if(n<2)return 0;let i=Math.floor(Math.random()*(this.lastMeow<0?n:n-1));if(this.lastMeow>=0&&i>=this.lastMeow)i++;this.lastMeow=i;return i},
  counts:{select:0,move:0,meow:0},
  ensure(){
   if(this.ctx)return true;
@@ -535,7 +547,7 @@ const sfx={
  emit(kind){
   const c=this.ctx;if(!c||!this.filter||c.state!=='running'||document.hidden||!sfxEnabled)return false;
   const t=c.currentTime+0.004;
-  if(kind==='meow'){meowVoice(c,c.destination,t,.19);return true}
+  if(kind==='meow'){meowVoice(c,c.destination,t,.3,this.nextMeow());return true}
   if(kind==='select'){
    // 軽やかで短い指先タッチ音（約48ms・小音量）
    const o=c.createOscillator(),env=c.createGain();
