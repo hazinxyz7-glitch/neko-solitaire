@@ -938,7 +938,9 @@ function pointerTap(d,x,y){
  if(pendingTap&&near(pendingTap)){clearPendingTap();lastTap=null;doubleTapCooldownUntil=now+DOUBLE_TAP_COOLDOWN_MS;const dest=foundationDestForDoubleTap(g,d);if(dest)change(()=>move(g,d,dest));return}
  if(!pendingTap&&near(lastTap)){lastTap=null;const dest=foundationDestForDoubleTap(g,d);if(dest){doubleTapCooldownUntil=now+DOUBLE_TAP_COOLDOWN_MS;change(()=>move(g,d,dest))}else tap(d);return}
  if(pendingTap)flushPendingTap();
- if(selected&&!sameLoc(selected,d)&&foundationDestForDoubleTap(g,d)){pendingTap={p:d,v:liveCard,x,y,t:now,timer:setTimeout(()=>flushPendingTap(),DOUBLE_TAP_MS)};lastTap=null;return}
+ // 第12版：選んだ札をそこへ置ける（1回タップの意味がある）ときだけ、ダブルタップか見分けるために待つ。
+ // 置けないときは待たずにすぐ選び直す（2回目が来ればダブルタップとして組札へ送る）。
+ if(selected&&!sameLoc(selected,d)&&foundationDestForDoubleTap(g,d)&&move(JSON.parse(JSON.stringify(g)),selected,d)){pendingTap={p:d,v:liveCard,x,y,t:now,timer:setTimeout(()=>flushPendingTap(),DOUBLE_TAP_MS)};lastTap=null;return}
  tap(d);lastTap={p:d,v:liveCard,x,y,t:now}
 }
 board.onpointerdown=e=>{if(e.isPrimary===false)return;cancelAnalysis();const p=loc(e.target);if(p)down={p,x:e.clientX,y:e.clientY,id:e.pointerId,far:0}};

@@ -76,6 +76,8 @@ p{line-height:1.55}
  touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
 }
 .card.moving{z-index:3;will-change:transform}
+.card{-webkit-tap-highlight-color:transparent}
+.card:active:not(.back){filter:brightness(.92)}
 .card:not(.back)::before{
  content:"";position:absolute;inset:3px;border-radius:4px;
  border:1px solid rgba(182,162,120,.46);pointer-events:none;
