@@ -350,7 +350,7 @@ const $=s=>document.querySelector(s),board=$('#board'),dialog=$('#choice'),bgmBt
 let record={},auto=false,sfxEnabled=true;let g,history=[],selected=null,down=null,saveIssue=false;
 const DOUBLE_TAP_MS=260,TAP_DIST_PX=28,DRAG_PX=10,DOUBLE_TAP_COOLDOWN_MS=140,STOCK_SLOP_PX=24;
 const MOTION_MS=170,DRAG_SETTLE_MS=130,GHOST_MS=120,SFX_MIN_GAP_MS=55;
-let pendingTap=null,lastTap=null,doubleTapCooldownUntil=0,lastTouchEndAt=0;
+let pendingTap=null,lastTap=null,doubleTapCooldownUntil=0;
 let recentSeeds=new Set(),selectedDiff='normal',analysisJob=0,cachedAnalysisKey='',cachedAnalysis=null;
 let celebratedWinId='',motionEpoch=0;
 try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&[1,3].includes(saved.g.mode)){g=saved.g;record=saved.record||{};auto=!!saved.auto;if(typeof saved.sfx==='boolean')sfxEnabled=saved.sfx;history=saved.history||[];if(g.diff&&DIFF_LABELS[g.diff])selectedDiff=g.diff;if(g.seed)recentSeeds.add(g.seed);if(won(g)&&g.id)celebratedWinId=g.id}}catch{}
@@ -951,11 +951,12 @@ window.onpointercancel=()=>{down=null;clearPendingTap();lastTap=null};
 board.onclick=e=>{if(e.detail===0){clearPendingTap();tap(loc(e.target))}};
 if(board.addEventListener){
  board.addEventListener('dblclick',e=>e.preventDefault());
- board.addEventListener('touchend',e=>{
-  const now=Date.now();
-  if(e.target&&e.target.closest&&e.target.closest('.card')&&now-lastTouchEndAt<=320){e.preventDefault()}
-  lastTouchEndAt=now
- },{passive:false})
+ // 第12版 iPadの画面拡大防止：タップで盤面を描き直すため、touchendが届く時点で触った札はページから外れていて
+ // 盤面の受け手まで届かない（拡大を止められず、拡大の操作にダブルタップを取られていた）。
+ // 触り始めた要素そのものにも受け手を付け、盤面上のtouchendは毎回既定の動作（ダブルタップ拡大）を止める。
+ const stopZoom=e=>{if(e.cancelable!==false)e.preventDefault()};
+ board.addEventListener('touchstart',e=>{const t=e.target;if(t&&t!==board&&t.addEventListener)t.addEventListener('touchend',stopZoom,{once:true,passive:false})},{passive:true});
+ board.addEventListener('touchend',stopZoom,{passive:false})
 }
 if(bgmBtn)bgmBtn.onclick=()=>{bgm.toggle()};
 // 効果音のオン／オフ：上の操作ボタンと「遊び方・設定」のチェックは同じ設定を切り替える
